@@ -35,7 +35,7 @@ Then open:
 http://localhost:8000
 ```
 
-## Project description for CV
+## Project description
 
 Developed FinSight, a smart expense tracking dashboard using HTML, CSS, and JavaScript with LocalStorage persistence, monthly budget control, spending health scoring, visual category analytics, trend charts, filters, and CSV export.
 
