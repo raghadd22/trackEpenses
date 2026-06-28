@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FinSight | Smart Expense Tracker</title>
+    <meta
+      name="description"
+      content="A smart visual expense tracker with budget health score, charts, insights, filters, CSV export, and LocalStorage."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <canvas id="bgCanvas" aria-hidden="true"></canvas>
+    <div class="cursor-glow" aria-hidden="true"></div>
+
+    <header class="header">
+      <div class="container nav">
+        <a class="brand" href="#" aria-label="FinSight home">
+          <span class="brand-mark">FS</span>
+          <span>
+            <strong>FinSight</strong>
+            <small>Smart Expense Tracker</small>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#dashboard">Dashboard</a>
+          <a href="#add">Add</a>
+          <a href="#transactions">Transactions</a>
+          <a href="#insights">Insights</a>
+        </nav>
+
+        <div class="top-actions">
+          <button class="icon-toggle" id="themeBtn" type="button" aria-label="Toggle theme">☾</button>
+          <a class="btn btn-small btn-ghost" href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero section" id="dashboard">
+        <div class="hero-copy reveal">
+          <p class="chip">
+            <span class="chip-pulse" aria-hidden="true"></span>
+            Smart finance dashboard • LocalStorage • SAR
+          </p>
+          <h1>
+            Track your money with <span class="gradient-text">smart visual insights.</span>
+          </h1>
+          <p class="lead">
+            Add income and expenses, set a monthly budget, see your spending health score,
+            discover your biggest categories, and export your data instantly.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn" href="#add">Add Transaction</a>
+            <button class="btn btn-ghost" id="exportBtn" type="button">Export CSV</button>
+            <button class="btn btn-soft" id="sampleBtn" type="button">Load Demo Data</button>
+          </div>
+        </div>
+
+        <aside class="hero-panel card reveal" style="--delay: 120ms" aria-label="Monthly health score">
+          <div class="score-ring" id="healthRing" style="--score: 0%">
+            <span id="healthScore">0</span>
+          </div>
+          <p class="score-label">Spending Health Score</p>
+          <p class="muted small" id="healthText">Add transactions to unlock smart insights.</p>
+        </aside>
+      </section>
+
+      <section class="grid-4 summary-grid reveal" aria-label="Monthly summary">
+        <article class="card stat-card">
+          <div class="stat-icon income-icon">↗</div>
+          <p class="stat-label">Income</p>
+          <p class="stat-num" id="incomeTotal">SAR 0</p>
+          <span class="stat-sub" id="incomeSub">This selected month</span>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-icon expense-icon">↘</div>
+          <p class="stat-label">Expenses</p>
+          <p class="stat-num" id="expenseTotal">SAR 0</p>
+          <span class="stat-sub" id="expenseSub">This selected month</span>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-icon net-icon">≈</div>
+          <p class="stat-label">Net</p>
+          <p class="stat-num" id="netTotal">SAR 0</p>
+          <span class="stat-sub" id="netSub">Income minus expenses</span>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-icon budget-icon">◌</div>
+          <p class="stat-label">Budget Used</p>
+          <p class="stat-num" id="budgetUsed">0%</p>
+          <span class="stat-sub" id="budgetSub">Set a monthly budget below</span>
+        </article>
+      </section>
+
+      <section class="grid-main section-sm">
+        <section class="left-stack">
+          <form class="card smart-card reveal" id="budgetForm">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Monthly target</p>
+                <h2 class="h2">Budget Control</h2>
+              </div>
+              <span class="mini-badge" id="budgetStatus">Not set</span>
+            </div>
+
+            <label class="field">
+              <span>Monthly Budget</span>
+              <div class="money-input">
+                <span>SAR</span>
+                <input type="number" id="budgetInput" min="0" step="50" placeholder="e.g. 3000" />
+              </div>
+            </label>
+
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span>Budget Progress</span>
+                <strong id="budgetProgressLabel">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="budgetProgress"></div>
+              </div>
+            </div>
+
+            <button class="btn btn-wide" type="submit">Save Budget</button>
+          </form>
+
+          <form class="card smart-card reveal" style="--delay: 80ms" id="txForm" autocomplete="off">
+            <div class="card-head" id="add">
+              <div>
+                <p class="eyebrow">Quick entry</p>
+                <h2 class="h2">Add Transaction</h2>
+              </div>
+              <button class="icon-btn" id="clearFormBtn" type="button" aria-label="Clear form">↺</button>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Transaction type">
+              <input type="radio" name="type" id="typeExpense" value="expense" checked />
+              <label for="typeExpense">Expense</label>
+              <input type="radio" name="type" id="typeIncome" value="income" />
+              <label for="typeIncome">Income</label>
+            </div>
+
+            <label class="field">
+              <span>Amount</span>
+              <div class="money-input">
+                <span>SAR</span>
+                <input type="number" name="amount" id="amount" min="0.01" step="0.01" placeholder="50" required />
+              </div>
+            </label>
+
+            <label class="field">
+              <span>Description</span>
+              <input type="text" name="desc" id="desc" placeholder="e.g. groceries, salary, coffee" maxlength="70" required />
+            </label>
+
+            <div class="grid-2-sm">
+              <label class="field">
+                <span>Category</span>
+                <select name="category" id="category" required>
+                  <option value="Food">Food</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Health">Health</option>
+                  <option value="Education">Education</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Income">Income</option>
+                  <option value="Other" selected>Other</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Date</span>
+                <input type="date" name="date" id="date" required />
+              </label>
+            </div>
+
+            <button class="btn btn-wide" type="submit">Add Transaction</button>
+            <p class="muted small">Data is stored only in your browser using LocalStorage.</p>
+          </form>
+        </section>
+
+        <section class="right-stack">
+          <section class="card visual-card reveal" id="insights" style="--delay: 140ms">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Visual analytics</p>
+                <h2 class="h2">Spending Breakdown</h2>
+              </div>
+              <span class="mini-badge" id="selectedMonthLabel">This month</span>
+            </div>
+
+            <div class="visual-grid">
+              <div class="donut-wrap">
+                <div class="donut" id="donutChart" style="--p1: 0; --p2: 0; --p3: 0; --p4: 0;">
+                  <div>
+                    <strong id="topCategory">—</strong>
+                    <span>Top Category</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="insight-list" id="smartInsights">
+                <div class="insight empty">Add transactions to see insights.</div>
+              </div>
+            </div>
+
+            <div class="category-bars" id="categoryBars"></div>
+          </section>
+
+          <section class="card visual-card reveal" style="--delay: 180ms">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Trend</p>
+                <h2 class="h2">Monthly Flow</h2>
+              </div>
+              <span class="mini-badge">Last 6 months</span>
+            </div>
+
+            <div class="trend-chart" id="trendChart" aria-label="Income and expense trend chart"></div>
+          </section>
+        </section>
+      </section>
+
+      <section class="card table-card section-sm reveal" id="transactions">
+        <div class="list-head">
+          <div>
+            <p class="eyebrow">Transaction center</p>
+            <h2 class="h2">Transactions</h2>
+            <p class="muted small">Filter, search, delete, export, and monitor your entries.</p>
+          </div>
+
+          <div class="right-actions">
+            <button class="btn btn-ghost btn-small" id="clearBtn" type="button">Clear All</button>
+          </div>
+        </div>
+
+        <div class="filters-panel">
+          <label class="field inline">
+            <span>Month</span>
+            <input type="month" id="monthFilter" />
+          </label>
+
+          <label class="field inline">
+            <span>Category</span>
+            <select id="categoryFilter">
+              <option value="All" selected>All</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Health">Health</option>
+              <option value="Education">Education</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Income">Income</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+
+          <label class="field inline">
+            <span>Type</span>
+            <select id="typeFilter">
+              <option value="All" selected>All</option>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </label>
+
+          <label class="field inline search-field">
+            <span>Search</span>
+            <input type="text" id="searchFilter" placeholder="groceries..." />
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="table-wrap" role="region" aria-label="Transactions table" tabindex="0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th class="num">Amount</th>
+                <th class="actions">Action</th>
+              </tr>
+            </thead>
+            <tbody id="txTbody"></tbody>
+          </table>
+        </div>
+
+        <p class="muted small" id="emptyHint" style="display:none; margin-top:12px;">
+          No transactions match your filters.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <p class="muted small">© <span id="year"></span> • raghad alghamdi • Smart LocalStorage dashboard</p>
+        <a class="to-top" href="#">Back to top ↑</a>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
