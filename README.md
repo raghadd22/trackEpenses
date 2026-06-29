@@ -2,6 +2,7 @@
 
 A smarter and more visual version of a personal expense tracker built with HTML, CSS, and JavaScript.
 
+
 ## Features
 
 - Add income and expense transactions
